@@ -74,10 +74,10 @@
   --persimmon: oklch(0.58 0.16 38);
   --moss: oklch(0.46 0.07 158);
   --indigo-ink: oklch(0.39 0.072 256);
-  --font-sans: var(--font-noto), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-    "WenQuanYi Micro Hei", sans-serif;
-  --font-heading: var(--font-mincho), "Songti SC", "Noto Serif CJK JP", "Yu Mincho",
-    "Hiragino Mincho ProN", "WenQuanYi Micro Hei", serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC",
+    "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+  --font-heading: "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", "Hiragino Mincho ProN",
+    "Yu Mincho", "Songti TC", serif;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -133,11 +133,14 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-color: #1a2230;
+  }
+  .app-screen {
+    background-color: var(--background);
     background-image:
       radial-gradient(ellipse at top, oklch(0.93 0.04 70 / 0.55), transparent 52%),
       linear-gradient(180deg, oklch(0.97 0.014 88), oklch(0.94 0.02 78));
-    background-attachment: fixed;
   }
   html {
     @apply font-sans;

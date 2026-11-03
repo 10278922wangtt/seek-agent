@@ -24,7 +24,7 @@ export function SettingsDialog() {
         if (!open) setConfirming(false);
       }}
     >
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+      <DialogTrigger render={<Button variant="outline" className="h-10 px-3" />}>
         <Settings2 />
         设置
       </DialogTrigger>
@@ -39,6 +39,7 @@ export function SettingsDialog() {
           开始日期
           <Input
             type="date"
+            className="h-11 text-base"
             disabled={!ready}
             value={state.startedOn ?? ""}
             onChange={(event) => setStartedOn(event.target.value || null)}
@@ -48,6 +49,7 @@ export function SettingsDialog() {
           考试日期
           <Input
             type="date"
+            className="h-11 text-base"
             disabled={!ready}
             value={state.examOn ?? ""}
             onChange={(event) => setExamOn(event.target.value || null)}

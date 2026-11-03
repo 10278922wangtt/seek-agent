@@ -43,12 +43,12 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl bg-primary px-5 py-6 text-primary-foreground sm:px-8 sm:py-8">
+      <section className="relative overflow-hidden rounded-3xl bg-primary px-5 py-6 text-primary-foreground">
         <p className="text-xs tracking-[0.22em] text-primary-foreground/70">今日の一頁</p>
         <div className="mt-3 max-w-xl">
           {nextDay ? (
             <>
-              <h1 className="font-serif text-3xl leading-tight sm:text-4xl">
+              <h1 className="font-serif text-3xl leading-tight">
                 第{nextDay.week}周 · {nextDay.label}
               </h1>
               <p className="mt-2 text-base text-primary-foreground/85">{nextDay.title}</p>
@@ -56,7 +56,7 @@ export function Dashboard() {
             </>
           ) : (
             <>
-              <h1 className="font-serif text-3xl leading-tight sm:text-4xl">十二周都走完了</h1>
+              <h1 className="font-serif text-3xl leading-tight">十二周都走完了</h1>
               <p className="mt-2 text-base text-primary-foreground/85">
                 接下来做一套 N4 真题，把错题送回对应的那一周。
               </p>
@@ -93,56 +93,51 @@ export function Dashboard() {
             </Button>
           ) : null}
         </div>
-        <span className="pointer-events-none absolute top-4 right-4 font-serif text-5xl text-white/15 [writing-mode:vertical-rl] sm:text-6xl">
+        <span className="pointer-events-none absolute top-4 right-3 font-serif text-4xl text-white/15 [writing-mode:vertical-rl]">
           四級
         </span>
       </section>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card>
+      <div className="grid grid-cols-3 gap-2">
+        <Card size="sm">
           <CardHeader>
             <CardTitle>已完成</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="font-serif text-3xl">
-              {doneCount}
-              <span className="text-base text-muted-foreground"> / {totalDays} 天</span>
-            </p>
-            <Progress value={percent} className="mt-3">
-              <ProgressLabel className="sr-only">总进度</ProgressLabel>
-              <ProgressValue />
-            </Progress>
+            <p className="font-serif text-2xl leading-none">{doneCount}</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">共 {totalDays} 天</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card size="sm">
           <CardHeader>
-            <CardTitle>连续学习</CardTitle>
+            <CardTitle>连续</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="font-serif text-3xl">
-              {streak}
-              <span className="text-base text-muted-foreground"> 天</span>
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">完成一天，或做完一套小测，就算今天学过。</p>
+            <p className="font-serif text-2xl leading-none">{streak}</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">天</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card size="sm">
           <CardHeader>
-            <CardTitle>{examDays === null ? "考试日" : "距考试"}</CardTitle>
+            <CardTitle>{examDays === null ? "考试" : "距考试"}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="font-serif text-3xl">
-              {examDays === null ? "未定" : examDays > 0 ? `${examDays} 天` : examDays === 0 ? "就是今天" : "已过"}
+            <p className="font-serif text-2xl leading-none">
+              {examDays === null ? "未定" : examDays > 0 ? examDays : examDays === 0 ? "今天" : "已过"}
             </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {state.examOn ? formatMonthDay(state.examOn) : "在设置里写上考试日期。"}
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {examDays !== null && examDays > 0 ? "天" : state.examOn ? formatMonthDay(state.examOn) : "可在设置里写"}
             </p>
           </CardContent>
         </Card>
       </div>
+      <Progress value={percent} className="px-1">
+        <ProgressLabel className="text-xs">总进度</ProgressLabel>
+        <ProgressValue />
+      </Progress>
 
       <Card>
-        <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <CardContent className="flex flex-col gap-3">
           <div>
             <p className="text-sm text-muted-foreground">每周六天，第七天休息</p>
             <p className="mt-1 text-base">{pace}</p>
@@ -163,7 +158,7 @@ export function Dashboard() {
             看全部安排
           </Link>
         </div>
-        <ol className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <ol className="grid grid-cols-2 gap-3">
           {weeks.map((week) => {
             const finished = week.days.filter((day) => state.completedDays.includes(day.id)).length;
             return (
@@ -184,7 +179,7 @@ export function Dashboard() {
         </ol>
       </section>
 
-      <section className="grid gap-3 lg:grid-cols-2">
+      <section className="grid gap-3">
         <Card>
           <CardHeader>
             <CardTitle>这本手帖交给谁</CardTitle>

@@ -1,11 +1,17 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpenText, House, Languages, Layers, ListChecks } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SettingsDialog } from "@/components/settings-dialog";
+import {
+  InstallBanner,
+  InstallButton,
+  InstallHelp,
+  useInstalledApp,
+} from "@/components/install-app";
 
 const links = [
   { href: "/", label: "今日", icon: House },
@@ -22,44 +28,51 @@ function isActive(pathname: string, href: string) {
 
 export function SiteFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { installed, promptEvent, setPromptEvent } = useInstalledApp();
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  function install() {
+    if (!promptEvent) {
+      setHelpOpen(true);
+      return;
+    }
+    void promptEvent.prompt().then(
+      () => setPromptEvent(null),
+      () => setHelpOpen(true),
+    );
+  }
 
   return (
-    <div className="min-h-full">
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-3 px-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-lg border border-primary/25 bg-card font-serif text-lg text-primary">
+    <div className="app-screen mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden min-[520px]:my-4 min-[520px]:h-[calc(100dvh-2rem)] min-[520px]:rounded-[2rem] min-[520px]:shadow-[0_24px_80px_rgba(0,0,0,0.35)] min-[520px]:ring-8 min-[520px]:ring-[#121820]">
+      <header className="shrink-0 border-b border-border/80 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="flex h-14 items-center gap-2 px-3">
+          <Link href="/" className="flex min-w-0 items-center gap-2">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-primary/25 bg-card font-serif text-lg text-primary">
               四
             </span>
-            <span className="leading-tight">
-              <span className="block font-serif text-base">四級手帖</span>
-              <span className="text-[11px] tracking-[0.18em] text-muted-foreground">
-                N4 · 十二周
-              </span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate font-serif text-base">四級手帖</span>
+              <span className="text-[11px] tracking-[0.16em] text-muted-foreground">N4</span>
             </span>
           </Link>
-          <nav className="ml-auto hidden items-center gap-1 md:flex">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                  isActive(pathname, link.href) && "bg-card text-foreground shadow-sm",
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="ml-auto md:ml-2">
+          <div className="ml-auto flex items-center gap-1.5">
+            {installed ? null : (
+              <InstallButton
+                promptEvent={promptEvent}
+                onNeedHelp={() => setHelpOpen(true)}
+                onPrompted={() => setPromptEvent(null)}
+              />
+            )}
             <SettingsDialog />
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 pb-28 md:pb-12">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 backdrop-blur md:hidden">
-        <ul className="grid grid-cols-5">
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4">
+        {installed ? null : <InstallBanner onInstall={install} />}
+        {children}
+      </main>
+      <nav className="shrink-0 border-t border-border/80 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+        <ul className="grid h-16 grid-cols-5">
           {links.map((link) => {
             const Icon = link.icon;
             const active = isActive(pathname, link.href);
@@ -68,11 +81,11 @@ export function SiteFrame({ children }: { children: ReactNode }) {
                 <Link
                   href={link.href}
                   className={cn(
-                    "flex flex-col items-center gap-1 py-2 text-[11px] text-muted-foreground",
+                    "flex h-full flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground",
                     active && "text-primary",
                   )}
                 >
-                  <Icon className="size-4" />
+                  <Icon className="size-5" />
                   {link.label}
                 </Link>
               </li>
@@ -80,6 +93,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
+      <InstallHelp open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   );
 }

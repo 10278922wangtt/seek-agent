@@ -25,7 +25,7 @@ export function PlanBoard() {
             <li key={week.number}>
               <Link
                 href={`/plan/${week.number}`}
-                className="grid gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 transition-colors hover:bg-accent sm:grid-cols-[8rem_1fr_auto] sm:items-center"
+                className="grid gap-2 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 transition-colors hover:bg-accent"
               >
                 <div>
                   <p className="font-serif text-xl text-primary">第{week.number}周</p>

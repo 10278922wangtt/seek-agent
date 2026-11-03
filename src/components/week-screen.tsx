@@ -49,7 +49,7 @@ export function WeekScreen({ week }: { week: number }) {
 
       <Tabs defaultValue="days">
         <div className="overflow-x-auto">
-          <TabsList className="w-max">
+          <TabsList className="h-11! w-max">
             <TabsTrigger value="days">六天</TabsTrigger>
             <TabsTrigger value="grammar">语法</TabsTrigger>
             <TabsTrigger value="words">词和字</TabsTrigger>
@@ -134,7 +134,7 @@ export function WeekScreen({ week }: { week: number }) {
               </li>
             ))}
           </ul>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3">
             {plan.kanji.map((item) => (
               <article key={item.id} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
                 <div className="flex items-start justify-between">
