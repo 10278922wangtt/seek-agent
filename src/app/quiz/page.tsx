@@ -1,11 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { QuizRunner } from "@/components/quiz-runner";
+import { ExamRunner } from "@/components/exam-runner";
 import { LoadingSheet } from "@/components/loading-sheet";
 import { useProgress } from "@/lib/progress";
+import { cn } from "@/lib/utils";
+
+type Mode = "exam" | "week";
 
 export default function QuizPage() {
   const { ready, nextDay, level } = useProgress();
+  const [mode, setMode] = useState<Mode>("exam");
   if (!ready) return <LoadingSheet label="正在准备小测…" />;
   const week = nextDay?.week ?? 12;
 
@@ -13,12 +19,37 @@ export default function QuizPage() {
     <div className="space-y-5">
       <header>
         <p className="text-xs tracking-[0.18em] text-persimmon">QUIZ</p>
-        <h1 className="mt-1 font-serif text-3xl">每周小测</h1>
+        <h1 className="mt-1 font-serif text-3xl">小测</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-          每套四到五题，做完会留下你最好的一次。默认打开你正在学的那一周。换级别后，成绩分开留。
+          题型练习按文字、语法、读解出题，选完有答案解释。每周小测跟着手帖那一周。换级别后，成绩分开留。
         </p>
       </header>
-      <QuizRunner key={level} week={week} showPicker />
+      <div className="grid grid-cols-2 gap-2">
+        {(
+          [
+            ["exam", "题型练习"],
+            ["week", "每周"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={mode === id}
+            className={cn(
+              "h-10 rounded-xl text-sm",
+              mode === id ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-foreground/10",
+            )}
+            onClick={() => setMode(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {mode === "exam" ? (
+        <ExamRunner key={level} />
+      ) : (
+        <QuizRunner key={level} week={week} showPicker />
+      )}
     </div>
   );
 }

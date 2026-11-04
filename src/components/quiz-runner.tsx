@@ -118,6 +118,7 @@ export function QuizRunner({
           </div>
           {revealed ? (
             <div className="mt-4 space-y-3">
+              <p className="text-xs tracking-wide text-persimmon">答案解释</p>
               <p className="text-sm leading-6">{question.explain}</p>
               <Button type="button" onClick={next}>
                 {index === plan.quiz.length - 1 ? "看结果" : "下一题"}
