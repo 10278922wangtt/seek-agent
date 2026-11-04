@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LoadingSheet } from "@/components/loading-sheet";
@@ -37,6 +37,8 @@ export function CardsScreen() {
   const [cursor, setCursor] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [deck, setDeck] = useState<{ key: string; order: string[] }>({ key: "", order: [] });
+  const startX = useRef(0);
+  const dragged = useRef(false);
 
   const pool = studyCards.filter((card) => {
     if (week !== 0 && card.week !== week) return false;
@@ -55,6 +57,14 @@ export function CardsScreen() {
   }
 
   const order = deck.key === deckKey ? deck.order : [];
+
+  function turn(delta: number) {
+    setFlipped(false);
+    setCursor((value) => {
+      const current = Math.min(value, Math.max(order.length - 1, 0));
+      return Math.min(Math.max(order.length - 1, 0), Math.max(0, current + delta));
+    });
+  }
 
   function grade(current: StudyCard, mark: "known" | "again") {
     markCard(current.id, mark);
@@ -85,7 +95,7 @@ export function CardsScreen() {
         <p className="text-xs tracking-[0.18em] text-persimmon">CARDS</p>
         <h1 className="mt-1 font-serif text-3xl">词汇和汉字</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-          先看正面说意思，再翻面。记得住就放进「知道」，含糊就放进「再看」。这组还剩 {knownInView} 张在当前队列里。
+          点卡片翻面。上一张、下一张只换词，不改「知道」或「再看」。这组还剩 {knownInView} 张。
         </p>
         <Link href="/bits" className="mt-2 inline-block text-sm text-primary">
           读音碎片
@@ -127,8 +137,27 @@ export function CardsScreen() {
         <div className="mx-auto max-w-md">
           <button
             type="button"
-            className="block w-full [perspective:1200px]"
-            onClick={() => setFlipped((value) => !value)}
+            className="block w-full touch-pan-y [perspective:1200px]"
+            onPointerDown={(event) => {
+              startX.current = event.clientX;
+            }}
+            onPointerUp={(event) => {
+              const dx = event.clientX - startX.current;
+              if (dx <= -36) {
+                dragged.current = true;
+                turn(1);
+              } else if (dx >= 36) {
+                dragged.current = true;
+                turn(-1);
+              }
+            }}
+            onClick={() => {
+              if (dragged.current) {
+                dragged.current = false;
+                return;
+              }
+              setFlipped((value) => !value);
+            }}
           >
             <span className="sr-only">{flipped ? "看正面" : "翻到背面"}</span>
             <span
@@ -158,16 +187,36 @@ export function CardsScreen() {
               </span>
             </span>
           </button>
-          <div className="mt-4 flex items-center justify-between gap-2">
-            <SpeakButton text={card.speak} />
-            <p className="text-sm text-muted-foreground">
+          <div className="mt-4 grid grid-cols-3 items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11"
+              disabled={index === 0}
+              onClick={() => turn(-1)}
+            >
+              上一张
+            </Button>
+            <p className="text-center text-sm text-muted-foreground">
               {index + 1} / {order.length}
             </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11"
+              disabled={index >= order.length - 1}
+              onClick={() => turn(1)}
+            >
+              下一张
+            </Button>
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <SpeakButton text={card.speak} />
             <div className="flex gap-2">
-              <Button type="button" variant="outline" onClick={() => grade(card, "again")}>
+              <Button type="button" variant="outline" className="h-11 px-4" onClick={() => grade(card, "again")}>
                 再看
               </Button>
-              <Button type="button" onClick={() => grade(card, "known")}>
+              <Button type="button" className="h-11 px-4" onClick={() => grade(card, "known")}>
                 知道
               </Button>
             </div>
