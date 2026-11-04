@@ -3,13 +3,22 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { readingBits } from "@/lib/reading-bits";
+import { sameSoundBits } from "@/lib/same-sound-bits";
+import { cn } from "@/lib/utils";
+
+const decks = [
+  { id: "reading", label: "读音", bits: readingBits, prefix: "/reading-cards/" },
+  { id: "same", label: "同音", bits: sameSoundBits, prefix: "/same-cards/" },
+] as const;
 
 export function ReadingBits() {
+  const [deckId, setDeckId] = useState<(typeof decks)[number]["id"]>("same");
   const [index, setIndex] = useState(0);
   const startX = useRef(0);
   const dragged = useRef(false);
-  const card = readingBits[index];
-  const total = readingBits.length;
+  const deck = decks.find((item) => item.id === deckId) ?? decks[1];
+  const card = deck.bits[index];
+  const total = deck.bits.length;
 
   function go(next: number) {
     setIndex(Math.min(total - 1, Math.max(0, next)));
@@ -21,9 +30,30 @@ export function ReadingBits() {
         <p className="text-xs tracking-[0.18em] text-persimmon">BITS</p>
         <h1 className="mt-1 font-serif text-3xl">读音碎片</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          四十张小图，一张只记一件事。左右滑动，或点两边切换。
+          同音是假名完全一样的词，靠汉字分意思。读音是音读规则和同音字。左右滑动切换。
         </p>
       </header>
+      <div className="grid grid-cols-2 gap-2">
+        {decks.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={item.id === deckId}
+            className={cn(
+              "h-10 rounded-xl text-sm",
+              item.id === deckId
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-foreground ring-1 ring-foreground/10",
+            )}
+            onClick={() => {
+              setDeckId(item.id);
+              setIndex(0);
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
       <button
         type="button"
         className="block w-full"
@@ -55,7 +85,7 @@ export function ReadingBits() {
         {/* Pre-rendered study cards. The file is already the right size. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/reading-cards/${card.file}`}
+          src={`${deck.prefix}${card.file}`}
           alt=""
           width={480}
           height={640}
