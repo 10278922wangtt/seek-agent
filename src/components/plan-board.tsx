@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { weeks } from "@/lib/curriculum";
+import { curriculumOf } from "@/lib/curriculum";
 import { suggestedDate, formatMonthDay } from "@/lib/dates";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
 export function PlanBoard() {
-  const { state } = useProgress();
+  const { state, level } = useProgress();
+  const { weeks } = curriculumOf(level);
 
   return (
     <div className="space-y-5">

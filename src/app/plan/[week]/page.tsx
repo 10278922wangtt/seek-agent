@@ -3,10 +3,9 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { LoadingSheet } from "@/components/loading-sheet";
 import { WeekScreen } from "@/components/week-screen";
-import { getWeek, weeks } from "@/lib/curriculum";
 
 export function generateStaticParams() {
-  return weeks.map((week) => ({ week: String(week.number) }));
+  return Array.from({ length: 12 }, (_, index) => ({ week: String(index + 1) }));
 }
 
 export async function generateMetadata({
@@ -15,16 +14,16 @@ export async function generateMetadata({
   params: Promise<{ week: string }>;
 }): Promise<Metadata> {
   const { week } = await params;
-  const plan = getWeek(Number(week));
-  if (!plan) return { title: "四級手帖" };
-  return { title: `第${plan.number}周 · ${plan.title} · 四級手帖` };
+  const number = Number(week);
+  if (!Number.isInteger(number) || number < 1 || number > 12) return { title: "日语手帖" };
+  return { title: `第${number}周 · 日语手帖` };
 }
 
 async function WeekContent({ params }: { params: Promise<{ week: string }> }) {
   const { week } = await params;
-  const plan = getWeek(Number(week));
-  if (!plan) notFound();
-  return <WeekScreen week={plan.number} />;
+  const number = Number(week);
+  if (!Number.isInteger(number) || number < 1 || number > 12) notFound();
+  return <WeekScreen week={number} />;
 }
 
 export default function WeekPage({

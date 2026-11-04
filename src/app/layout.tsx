@@ -5,9 +5,9 @@ import { SiteFrame } from "@/components/site-frame";
 import { ProgressProvider } from "@/lib/progress";
 
 export const metadata: Metadata = {
-  title: "四級手帖 · 日语 N4 十二周",
+  title: "日语手帖 · N4 与 N3",
   description:
-    "从 N5 走到 JLPT N4 的十二周计划。每天一页：语法、词汇、汉字、跟读和小测。进度记在这台手机上。",
+    "N4 和 N3 各十二周。每天一页：语法、词汇、汉字、跟读和小测。页面顶部切换级别，两级进度分开记在这台手机上。",
   applicationName: "四級手帖",
   appleWebApp: {
     capable: true,

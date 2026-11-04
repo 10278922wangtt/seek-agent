@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpenText, House, Languages, Layers, ListChecks } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { levelIds, levelMeta } from "@/lib/levels";
+import { useProgress } from "@/lib/progress";
 import { SettingsDialog } from "@/components/settings-dialog";
 import {
   InstallBanner,
@@ -28,6 +30,8 @@ function isActive(pathname: string, href: string) {
 
 export function SiteFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { level, setLevel } = useProgress();
+  const meta = levelMeta[level];
   const { installed, promptEvent, setPromptEvent } = useInstalledApp();
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -48,11 +52,11 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         <div className="flex h-14 items-center gap-2 px-3">
           <Link href="/" className="flex min-w-0 items-center gap-2">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-primary/25 bg-card font-serif text-lg text-primary">
-              四
+              {meta.mark}
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block truncate font-serif text-base">四級手帖</span>
-              <span className="text-[11px] tracking-[0.16em] text-muted-foreground">N4</span>
+              <span className="block truncate font-serif text-base">{meta.name}</span>
+              <span className="text-[11px] tracking-[0.16em] text-muted-foreground">{meta.code}</span>
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-1.5">
@@ -65,6 +69,28 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             )}
             <SettingsDialog />
           </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2 px-3 pb-3">
+          {levelIds.map((id) => {
+            const item = levelMeta[id];
+            const selected = id === level;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={selected}
+                className={cn(
+                  "h-10 rounded-xl text-sm",
+                  selected
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-foreground ring-1 ring-foreground/10",
+                )}
+                onClick={() => setLevel(id)}
+              >
+                {item.switchLabel}
+              </button>
+            );
+          })}
         </div>
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4">

@@ -10,9 +10,12 @@ import {
 } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { JpBlock } from "@/components/jp-block";
-import { weeks } from "@/lib/curriculum";
+import { curriculumOf } from "@/lib/curriculum";
+import { useProgress } from "@/lib/progress";
 
 export function GrammarScreen() {
+  const { level } = useProgress();
+  const { weeks } = curriculumOf(level);
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
 
@@ -36,7 +39,7 @@ export function GrammarScreen() {
         }),
       }))
       .filter((group) => group.grammar.length > 0);
-  }, [needle]);
+  }, [needle, weeks]);
 
   const openIds = needle ? groups.flatMap((group) => group.grammar.map((grammar) => grammar.id)) : [];
 

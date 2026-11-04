@@ -8,14 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { JpBlock } from "@/components/jp-block";
 import { QuizRunner } from "@/components/quiz-runner";
-import { getWeek, weeks } from "@/lib/curriculum";
+import { curriculumOf } from "@/lib/curriculum";
 import { formatMonthDay, suggestedDate } from "@/lib/dates";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
 export function WeekScreen({ week }: { week: number }) {
+  const { state, toggleDay, level } = useProgress();
+  const { getWeek, weeks } = curriculumOf(level);
   const plan = getWeek(week);
-  const { state, toggleDay } = useProgress();
 
   useEffect(() => {
     const id = window.location.hash.replace("#", "");
@@ -182,7 +183,7 @@ export function WeekScreen({ week }: { week: number }) {
         </TabsContent>
 
         <TabsContent value="quiz" className="mt-4">
-          <QuizRunner week={plan.number} />
+          <QuizRunner key={level} week={plan.number} />
         </TabsContent>
       </Tabs>
 

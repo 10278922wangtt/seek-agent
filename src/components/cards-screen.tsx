@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { LoadingSheet } from "@/components/loading-sheet";
 import { SpeakButton } from "@/components/speak-button";
-import { studyCards, weeks, type StudyCard } from "@/lib/curriculum";
+import { curriculumOf, type StudyCard } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,8 @@ function shuffle(list: StudyCard[]) {
 }
 
 export function CardsScreen() {
-  const { ready, state, markCard } = useProgress();
+  const { ready, state, markCard, level } = useProgress();
+  const { studyCards, weeks } = curriculumOf(level);
   const [week, setWeek] = useState(0);
   const [kind, setKind] = useState<Kind>("all");
   const [queue, setQueue] = useState<Queue>("learning");
@@ -36,13 +37,11 @@ export function CardsScreen() {
   const [flipped, setFlipped] = useState(false);
   const [deck, setDeck] = useState<{ key: string; order: string[] }>({ key: "", order: [] });
 
-  const pool = useMemo(() => {
-    return studyCards.filter((card) => {
-      if (week !== 0 && card.week !== week) return false;
-      if (kind !== "all" && card.kind !== kind) return false;
-      return true;
-    });
-  }, [kind, week]);
+  const pool = studyCards.filter((card) => {
+    if (week !== 0 && card.week !== week) return false;
+    if (kind !== "all" && card.kind !== kind) return false;
+    return true;
+  });
 
   const deckKey = `${pool.map((card) => card.id).join(".")}|${queue}`;
   if (ready && deck.key !== deckKey) {

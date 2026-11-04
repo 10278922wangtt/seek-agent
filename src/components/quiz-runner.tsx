@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { getWeek, weeks } from "@/lib/curriculum";
+import { curriculumOf } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,8 @@ export function QuizRunner({
   week: number;
   showPicker?: boolean;
 }) {
-  const { state, saveQuiz } = useProgress();
+  const { state, saveQuiz, level } = useProgress();
+  const { getWeek, weeks } = curriculumOf(level);
   const [currentWeek, setCurrentWeek] = useState(week);
   const plan = getWeek(currentWeek) ?? getWeek(week);
   const [step, setStep] = useState<"intro" | "ask" | "done">("intro");

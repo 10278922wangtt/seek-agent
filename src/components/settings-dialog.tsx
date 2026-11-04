@@ -12,10 +12,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { levelMeta } from "@/lib/levels";
 import { useProgress } from "@/lib/progress";
 
 export function SettingsDialog() {
-  const { ready, state, setStartedOn, setExamOn, reset } = useProgress();
+  const { ready, level, state, setStartedOn, setExamOn, reset } = useProgress();
+  const meta = levelMeta[level];
   const [confirming, setConfirming] = useState(false);
 
   return (
@@ -32,7 +34,7 @@ export function SettingsDialog() {
         <DialogHeader>
           <DialogTitle>手帖设置</DialogTitle>
           <DialogDescription>
-            开始日、考试日和完成记录都只留在这台浏览器里。
+            {meta.code} 的开始日、考试日和完成记录只留在这台浏览器里。换到另一级不会清掉这一级。
           </DialogDescription>
         </DialogHeader>
         <label className="grid gap-1.5 text-sm">
@@ -57,7 +59,7 @@ export function SettingsDialog() {
         </label>
         {confirming ? (
           <div className="rounded-xl bg-destructive/10 p-3 text-sm">
-            <p>完成的天数、卡片和测验成绩会一并清掉。</p>
+            <p>只会清掉 {meta.code} 的天数、卡片和测验。另一级还在。</p>
             <div className="mt-3 flex gap-2">
               <Button
                 type="button"
@@ -76,7 +78,7 @@ export function SettingsDialog() {
           </div>
         ) : (
           <Button type="button" variant="ghost" onClick={() => setConfirming(true)}>
-            清除全部进度
+            清除这一级的进度
           </Button>
         )}
       </DialogContent>

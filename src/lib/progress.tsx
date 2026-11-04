@@ -7,8 +7,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { allDays, TOTAL_DAYS } from "./curriculum";
+import { curriculumOf, type Curriculum } from "./curriculum";
 import { computeStreak, localISO, suggestedIndex } from "./dates";
+import { isLevelId, type LevelId } from "./levels";
 
 const STORAGE_KEY = "n4-techo-v1";
 
@@ -29,18 +30,27 @@ export type ProgressState = {
   studyDates: string[];
 };
 
+type Notebook = {
+  level: LevelId;
+  tracks: Record<LevelId, ProgressState>;
+};
+
+type DayView = Curriculum["allDays"][number];
+
 type ProgressContextValue = {
   ready: boolean;
+  level: LevelId;
   state: ProgressState;
   today: string;
   doneCount: number;
   totalDays: number;
   streak: number;
-  nextDay: (typeof allDays)[number] | null;
-  targetDay: (typeof allDays)[number] | null;
+  nextDay: DayView | null;
+  targetDay: DayView | null;
   targetCount: number;
   knownCards: number;
   quizAverage: number | null;
+  setLevel: (level: LevelId) => void;
   startToday: () => void;
   setStartedOn: (value: string | null) => void;
   setExamOn: (value: string | null) => void;
@@ -63,34 +73,58 @@ function emptyState(): ProgressState {
   };
 }
 
-const serverState = emptyState();
-let memory: ProgressState | null = null;
+function emptyNotebook(): Notebook {
+  return {
+    level: "n4",
+    tracks: { n4: emptyState(), n3: emptyState() },
+  };
+}
+
+const serverNotebook = emptyNotebook();
+let memory: Notebook | null = null;
 const listeners = new Set<() => void>();
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object";
+}
 
 function asStringList(value: unknown) {
   return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
 }
 
 function normalize(raw: unknown): ProgressState {
-  if (!raw || typeof raw !== "object") return emptyState();
-  const value = raw as Partial<ProgressState>;
+  if (!isRecord(raw)) return emptyState();
   return {
-    startedOn: typeof value.startedOn === "string" ? value.startedOn : null,
-    examOn: typeof value.examOn === "string" ? value.examOn : null,
-    completedDays: asStringList(value.completedDays),
-    cardMarks:
-      value.cardMarks && typeof value.cardMarks === "object" ? value.cardMarks : {},
-    quizBest: value.quizBest && typeof value.quizBest === "object" ? value.quizBest : {},
-    studyDates: asStringList(value.studyDates),
+    startedOn: typeof raw.startedOn === "string" ? raw.startedOn : null,
+    examOn: typeof raw.examOn === "string" ? raw.examOn : null,
+    completedDays: asStringList(raw.completedDays),
+    cardMarks: isRecord(raw.cardMarks) ? (raw.cardMarks as ProgressState["cardMarks"]) : {},
+    quizBest: isRecord(raw.quizBest) ? (raw.quizBest as ProgressState["quizBest"]) : {},
+    studyDates: asStringList(raw.studyDates),
   };
 }
 
-function readStored(): ProgressState {
+function normalizeNotebook(raw: unknown): Notebook {
+  if (!isRecord(raw)) return emptyNotebook();
+  if (!("tracks" in raw) && ("startedOn" in raw || "completedDays" in raw)) {
+    return { level: "n4", tracks: { n4: normalize(raw), n3: emptyState() } };
+  }
+  const tracks = isRecord(raw.tracks) ? raw.tracks : {};
+  return {
+    level: isLevelId(raw.level) ? raw.level : "n4",
+    tracks: {
+      n4: normalize(tracks.n4),
+      n3: normalize(tracks.n3),
+    },
+  };
+}
+
+function readStored(): Notebook {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? normalize(JSON.parse(raw)) : emptyState();
+    return raw ? normalizeNotebook(JSON.parse(raw)) : emptyNotebook();
   } catch {
-    return emptyState();
+    return emptyNotebook();
   }
 }
 
@@ -100,7 +134,7 @@ function getSnapshot() {
 }
 
 function getServerSnapshot() {
-  return serverState;
+  return serverNotebook;
 }
 
 function subscribe(listener: () => void) {
@@ -108,14 +142,21 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-function emit(next: ProgressState) {
+function emit(next: Notebook) {
   memory = next;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   listeners.forEach((listener) => listener());
 }
 
-function update(recipe: (current: ProgressState) => ProgressState) {
-  emit(recipe(getSnapshot()));
+function updateTrack(recipe: (current: ProgressState) => ProgressState) {
+  const notebook = getSnapshot();
+  emit({
+    ...notebook,
+    tracks: {
+      ...notebook.tracks,
+      [notebook.level]: recipe(notebook.tracks[notebook.level]),
+    },
+  });
 }
 
 function subscribeHydration() {
@@ -136,16 +177,19 @@ function getServerToday() {
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const ready = useSyncExternalStore(subscribeHydration, () => true, () => false);
-  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const notebook = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const today = useSyncExternalStore(subscribeHydration, getTodaySnapshot, getServerToday);
 
   const value = useMemo<ProgressContextValue>(() => {
+    const level = notebook.level;
+    const state = notebook.tracks[level];
+    const { allDays, totalDays } = curriculumOf(level);
     const done = new Set(state.completedDays);
     const nextDay = allDays.find((day) => !done.has(day.id)) ?? null;
     const doneCount = allDays.filter((day) => done.has(day.id)).length;
     const target =
       today && state.startedOn
-        ? (allDays[suggestedIndex(state.startedOn, today, TOTAL_DAYS)] ?? null)
+        ? (allDays[suggestedIndex(state.startedOn, today, totalDays)] ?? null)
         : null;
     const knownCards = Object.values(state.cardMarks).filter((mark) => mark === "known").length;
     const scores = Object.values(state.quizBest);
@@ -160,22 +204,28 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
     return {
       ready,
+      level,
       state,
       today,
       doneCount,
-      totalDays: TOTAL_DAYS,
+      totalDays,
       streak: computeStreak(state.studyDates, today),
       nextDay,
       targetDay: target,
       targetCount: target ? allDays.indexOf(target) + 1 : 0,
       knownCards,
       quizAverage,
+      setLevel: (nextLevel) => {
+        const current = getSnapshot();
+        if (current.level === nextLevel) return;
+        emit({ ...current, level: nextLevel });
+      },
       startToday: () =>
-        update((current) => ({ ...current, startedOn: current.startedOn ?? today })),
-      setStartedOn: (startedOn) => update((current) => ({ ...current, startedOn })),
-      setExamOn: (examOn) => update((current) => ({ ...current, examOn })),
+        updateTrack((current) => ({ ...current, startedOn: current.startedOn ?? today })),
+      setStartedOn: (startedOn) => updateTrack((current) => ({ ...current, startedOn })),
+      setExamOn: (examOn) => updateTrack((current) => ({ ...current, examOn })),
       toggleDay: (id) =>
-        update((current) => {
+        updateTrack((current) => {
           const has = current.completedDays.includes(id);
           return {
             ...current,
@@ -187,12 +237,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           };
         }),
       markCard: (id, mark) =>
-        update((current) => ({
+        updateTrack((current) => ({
           ...current,
           cardMarks: { ...current.cardMarks, [id]: mark },
         })),
       saveQuiz: (week, correct, total) =>
-        update((current) => {
+        updateTrack((current) => {
           const key = String(week);
           const previous = current.quizBest[key];
           const incoming = { correct, total, at: today };
@@ -204,9 +254,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
               : current.quizBest;
           return { ...current, quizBest, studyDates: withToday(current.studyDates) };
         }),
-      reset: () => emit(emptyState()),
+      reset: () => {
+        const current = getSnapshot();
+        emit({
+          ...current,
+          tracks: { ...current.tracks, [current.level]: emptyState() },
+        });
+      },
     };
-  }, [ready, state, today]);
+  }, [notebook, ready, today]);
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

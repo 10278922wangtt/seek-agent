@@ -8,14 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
 import { LoadingSheet } from "@/components/loading-sheet";
-import { dayHref, weeks } from "@/lib/curriculum";
+import { curriculumOf, dayHref } from "@/lib/curriculum";
 import { daysBetween, formatMonthDay } from "@/lib/dates";
+import { levelMeta } from "@/lib/levels";
 import { useProgress } from "@/lib/progress";
 
 export function Dashboard() {
   const router = useRouter();
   const {
     ready,
+    level,
     state,
     today,
     doneCount,
@@ -30,6 +32,9 @@ export function Dashboard() {
   } = useProgress();
 
   if (!ready) return <LoadingSheet />;
+
+  const meta = levelMeta[level];
+  const { weeks } = curriculumOf(level);
 
   const percent = Math.round((doneCount / totalDays) * 100);
   const examDays = state.examOn ? daysBetween(today, state.examOn) : null;
@@ -57,9 +62,7 @@ export function Dashboard() {
           ) : (
             <>
               <h1 className="font-serif text-3xl leading-tight">十二周都走完了</h1>
-              <p className="mt-2 text-base text-primary-foreground/85">
-                接下来做一套 N4 真题，把错题送回对应的那一周。
-              </p>
+              <p className="mt-2 text-base text-primary-foreground/85">{meta.doneNext}</p>
             </>
           )}
         </div>
@@ -94,7 +97,7 @@ export function Dashboard() {
           ) : null}
         </div>
         <span className="pointer-events-none absolute top-4 right-3 font-serif text-4xl text-white/15 [writing-mode:vertical-rl]">
-          四級
+          {meta.short}
         </span>
       </section>
 
@@ -185,9 +188,9 @@ export function Dashboard() {
             <CardTitle>这本手帖交给谁</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm leading-6">
-            <p>你已经能读平假名和片假名，会ます形、て形、过去式，助词は、を、に、で、へ基本不混。</p>
-            <p>每天只做一页，大约 45 到 60 分钟。语法看接续，句子出声读三遍，第六天做小测。</p>
-            <p>词汇按周记。N4 总词量大约一千五，含 N5。这里收的是每课要会用的核心词，卡片用来反复认。</p>
+            {meta.audience.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
           </CardContent>
         </Card>
         <Card>
@@ -195,8 +198,8 @@ export function Dashboard() {
             <CardTitle>分数怎么分配时间</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm leading-6">
-            <p>满分 180。近年合格线是 90 分。语言知识加读解满分 120，分段基准大约 38。听解满分 60，分段基准大约 19。当年准考证上的基准为准。</p>
-            <p>所以这十二周把语法和读解放在前面，听和朗读每天都留一段，不攒到最后一周。</p>
+            <p>{meta.score}</p>
+            <p>{meta.vocabNote}</p>
             <p>
               真题在
               <a className="mx-1 underline underline-offset-4" href="https://www.jlpt.jp/" target="_blank" rel="noreferrer">
