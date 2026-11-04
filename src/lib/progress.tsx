@@ -56,7 +56,7 @@ type ProgressContextValue = {
   setExamOn: (value: string | null) => void;
   toggleDay: (id: string) => void;
   markCard: (id: string, mark: CardMark) => void;
-  saveQuiz: (id: number | string, correct: number, total: number) => void;
+  saveQuiz: (week: number, correct: number, total: number) => void;
   reset: () => void;
 };
 
@@ -241,9 +241,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           ...current,
           cardMarks: { ...current.cardMarks, [id]: mark },
         })),
-      saveQuiz: (id, correct, total) =>
+      saveQuiz: (week, correct, total) =>
         updateTrack((current) => {
-          const key = String(id);
+          const key = String(week);
           const previous = current.quizBest[key];
           const incoming = { correct, total, at: today };
           const incomingRate = total === 0 ? 0 : correct / total;
