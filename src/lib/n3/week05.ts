@@ -97,7 +97,7 @@ export const n3week05: WeekPlan = {
     {
       id: "n3-k5-2",
       char: "納",
-      on: "ノウ",
+      on: "ナツ、ノウ",
       kun: "おさ・める",
       meaning: "接受，缴纳",
       compounds: [

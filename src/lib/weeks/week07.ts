@@ -134,7 +134,7 @@ export const week07: WeekPlan = {
     {
       id: "k7-4",
       char: "図",
-      on: "ズ",
+      on: "ズ、ト",
       kun: "—",
       meaning: "图",
       compounds: [

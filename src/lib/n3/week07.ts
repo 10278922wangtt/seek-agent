@@ -107,7 +107,7 @@ export const n3week07: WeekPlan = {
       id: "n3-k7-3",
       char: "遅",
       on: "チ",
-      kun: "おく・れる",
+      kun: "おく・れる、おそ・い",
       meaning: "迟",
       compounds: [
         { jp: "遅刻", reading: "ちこく", zh: "迟到" },
