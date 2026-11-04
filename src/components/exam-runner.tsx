@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { examSets } from "@/lib/exams";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
+import { WithReading } from "@/components/with-reading";
 
 const EXAM_KEY = "exam";
 
@@ -76,7 +77,9 @@ export function ExamRunner() {
           <p className="text-xs tracking-wide text-muted-foreground">
             {index + 1} / {questions.length} · {question.section}
           </p>
-          <h2 className="mt-2 whitespace-pre-wrap text-lg leading-7">{question.prompt}</h2>
+          <h2 className="mt-2 text-lg leading-7">
+            <WithReading text={question.prompt} />
+          </h2>
           <div className="mt-4 grid gap-2">
             {question.choices.map((choice, choiceIndex) => {
               const isAnswer = choiceIndex === question.answer;
@@ -93,7 +96,7 @@ export function ExamRunner() {
                     revealed && isPicked && !isAnswer && "border-destructive bg-destructive/10",
                   )}
                 >
-                  {choice}
+                  <WithReading text={choice} />
                 </button>
               );
             })}
@@ -101,7 +104,9 @@ export function ExamRunner() {
           {revealed ? (
             <div className="mt-4 space-y-3">
               <p className="text-xs tracking-wide text-persimmon">答案解释</p>
-              <p className="text-sm leading-6">{question.explain}</p>
+              <p className="text-sm leading-6">
+                <WithReading text={question.explain} />
+              </p>
               <Button type="button" onClick={next}>
                 {index === questions.length - 1 ? "看结果" : "下一题"}
               </Button>

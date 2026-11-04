@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { curriculumOf } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
+import { WithReading } from "@/components/with-reading";
 
 export function QuizRunner({
   week,
@@ -94,7 +95,9 @@ export function QuizRunner({
           <p className="text-xs tracking-wide text-muted-foreground">
             {index + 1} / {plan.quiz.length}
           </p>
-          <h2 className="mt-2 text-lg leading-7">{question.prompt}</h2>
+          <h2 className="mt-2 text-lg leading-7">
+            <WithReading text={question.prompt} />
+          </h2>
           <div className="mt-4 grid gap-2">
             {question.choices.map((choice, choiceIndex) => {
               const isAnswer = choiceIndex === question.answer;
@@ -111,7 +114,7 @@ export function QuizRunner({
                     revealed && isPicked && !isAnswer && "border-destructive bg-destructive/10",
                   )}
                 >
-                  {choice}
+                  <WithReading text={choice} />
                 </button>
               );
             })}
@@ -119,7 +122,9 @@ export function QuizRunner({
           {revealed ? (
             <div className="mt-4 space-y-3">
               <p className="text-xs tracking-wide text-persimmon">答案解释</p>
-              <p className="text-sm leading-6">{question.explain}</p>
+              <p className="text-sm leading-6">
+                <WithReading text={question.explain} />
+              </p>
               <Button type="button" onClick={next}>
                 {index === plan.quiz.length - 1 ? "看结果" : "下一题"}
               </Button>
