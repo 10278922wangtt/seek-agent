@@ -4,19 +4,21 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { readingBits } from "@/lib/reading-bits";
 import { sameSoundBits } from "@/lib/same-sound-bits";
+import { quantityBits } from "@/lib/quantity-bits";
 import { cn } from "@/lib/utils";
 
 const decks = [
   { id: "reading", label: "读音", bits: readingBits, prefix: "/reading-cards/" },
   { id: "same", label: "同音", bits: sameSoundBits, prefix: "/same-cards/" },
+  { id: "amount", label: "数量", bits: quantityBits, prefix: "/quantity-cards/" },
 ] as const;
 
 export function ReadingBits() {
-  const [deckId, setDeckId] = useState<(typeof decks)[number]["id"]>("same");
+  const [deckId, setDeckId] = useState<(typeof decks)[number]["id"]>("amount");
   const [index, setIndex] = useState(0);
   const startX = useRef(0);
   const dragged = useRef(false);
-  const deck = decks.find((item) => item.id === deckId) ?? decks[1];
+  const deck = decks.find((item) => item.id === deckId) ?? decks[2];
   const card = deck.bits[index];
   const total = deck.bits.length;
 
@@ -30,10 +32,10 @@ export function ReadingBits() {
         <p className="text-xs tracking-[0.18em] text-persimmon">BITS</p>
         <h1 className="mt-1 font-serif text-3xl">读音碎片</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          同音是假名完全一样的词，靠汉字分意思。读音是音读规则和同音字。左右滑动切换。
+          数量是问法和量词。同音是假名一样的词。读音是音读规则。左右滑动切换。
         </p>
       </header>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {decks.map((item) => (
           <button
             key={item.id}
