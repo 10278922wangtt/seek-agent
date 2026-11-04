@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LoadingSheet } from "@/components/loading-sheet";
 import { SpeakButton } from "@/components/speak-button";
@@ -86,6 +87,9 @@ export function CardsScreen() {
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
           先看正面说意思，再翻面。记得住就放进「知道」，含糊就放进「再看」。这组还剩 {knownInView} 张在当前队列里。
         </p>
+        <Link href="/bits" className="mt-2 inline-block text-sm text-primary">
+          读音碎片
+        </Link>
       </header>
 
       <div className="flex gap-2 overflow-x-auto">
