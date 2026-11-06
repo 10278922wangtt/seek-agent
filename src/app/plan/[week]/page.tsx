@@ -32,7 +32,7 @@ export default function WeekPage({
   params: Promise<{ week: string }>;
 }) {
   return (
-    <Suspense fallback={<LoadingSheet label="正在打开这一周…" />}>
+    <Suspense fallback={<LoadingSheet />}>
       <WeekContent params={params} />
     </Suspense>
   );

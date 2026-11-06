@@ -13,7 +13,7 @@ type Mode = "exam" | "week" | "listening";
 export default function QuizPage() {
   const { ready, nextDay, level } = useProgress();
   const [mode, setMode] = useState<Mode>("exam");
-  if (!ready) return <LoadingSheet label="正在准备小测…" />;
+  if (!ready) return <LoadingSheet />;
   const week = nextDay?.week ?? 12;
 
   return (

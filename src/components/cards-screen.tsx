@@ -83,7 +83,7 @@ export function CardsScreen() {
     setCursor((value) => (value + 1 >= order.length ? 0 : value + 1));
   }
 
-  if (!ready) return <LoadingSheet label="正在洗卡片…" />;
+  if (!ready) return <LoadingSheet />;
 
   const index = order.length === 0 ? 0 : Math.min(cursor, order.length - 1);
   const card = studyCards.find((item) => item.id === order[index]);
