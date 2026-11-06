@@ -1,10 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { pickStudyTip } from "@/lib/study-tips";
+import { useEffect, useState } from "react";
+import { studyTips } from "@/lib/study-tips";
 
 export function LoadingSheet() {
-  const [tip] = useState(pickStudyTip);
+  const [tip, setTip] = useState(studyTips[0]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const index = Math.floor(Math.random() * studyTips.length);
+      setTip(studyTips[index] ?? studyTips[0]);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div
@@ -17,7 +25,7 @@ export function LoadingSheet() {
       </span>
       <p className="mt-5 font-serif text-2xl">四級手帖</p>
       <p className="mt-4 text-xs tracking-[0.18em] text-persimmon">记单词</p>
-      <p suppressHydrationWarning className="mt-2 max-w-[17rem] text-balance text-sm leading-6 text-foreground/80">
+      <p className="mt-2 max-w-[17rem] text-balance text-sm leading-6 text-foreground/80">
         {tip}
       </p>
       <div className="mt-8 h-1.5 w-40 overflow-hidden rounded-full bg-foreground/10">

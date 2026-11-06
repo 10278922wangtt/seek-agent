@@ -36,6 +36,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     return (
       <div className={shellClass}>
         <LoadingSheet />
+        <div hidden>{children}</div>
       </div>
     );
   }
@@ -43,6 +44,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     return (
       <div className={shellClass}>
         <LoginScreen accounts={account.accounts} legacyPending={account.legacyPending} />
+        <div hidden>{children}</div>
       </div>
     );
   }
