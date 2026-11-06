@@ -17,7 +17,7 @@ type FlatItem = {
 
 function Furigana({ text }: { text: string }) {
   const nodes = [];
-  const pattern = /([\u4e00-\u9fff]+)\{([^}]+)\}/g;
+  const pattern = /([\u4e00-\u9fff々]+)\{([^}]+)\}/g;
   let last = 0;
   let match: RegExpExecArray | null;
   let key = 0;
