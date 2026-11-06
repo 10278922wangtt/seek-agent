@@ -7,11 +7,10 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { getSessionId, notebookStorageKey, subscribeAccounts } from "./accounts";
 import { curriculumOf, type Curriculum } from "./curriculum";
 import { computeStreak, localISO, suggestedIndex } from "./dates";
 import { isLevelId, type LevelId } from "./levels";
-
-const STORAGE_KEY = "n4-techo-v1";
 
 export type CardMark = "known" | "again";
 
@@ -120,15 +119,29 @@ function normalizeNotebook(raw: unknown): Notebook {
 }
 
 function readStored(): Notebook {
+  const accountId = getSessionId();
+  if (!accountId) return emptyNotebook();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(notebookStorageKey(accountId));
     return raw ? normalizeNotebook(JSON.parse(raw)) : emptyNotebook();
   } catch {
     return emptyNotebook();
   }
 }
 
+let accountBound = false;
+
+function bindAccount() {
+  if (accountBound || typeof window === "undefined") return;
+  accountBound = true;
+  subscribeAccounts(() => {
+    memory = readStored();
+    listeners.forEach((listener) => listener());
+  });
+}
+
 function getSnapshot() {
+  bindAccount();
   memory ??= readStored();
   return memory;
 }
@@ -144,7 +157,8 @@ function subscribe(listener: () => void) {
 
 function emit(next: Notebook) {
   memory = next;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  const accountId = getSessionId();
+  if (accountId) localStorage.setItem(notebookStorageKey(accountId), JSON.stringify(next));
   listeners.forEach((listener) => listener());
 }
 

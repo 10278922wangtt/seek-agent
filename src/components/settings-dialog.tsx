@@ -34,7 +34,7 @@ export function SettingsDialog({ installed, onInstall }: { installed: boolean; o
         <DialogHeader>
           <DialogTitle>手帖设置</DialogTitle>
           <DialogDescription>
-            {meta.code} 的开始日、考试日和完成记录只留在这台浏览器里。换到另一级不会清掉这一级。
+            {meta.code} 的开始日、考试日和完成记录只留在这个账号里。换到另一级、或换一个账号，都不会混到一起。
           </DialogDescription>
         </DialogHeader>
         <label className="grid gap-1.5 text-sm">

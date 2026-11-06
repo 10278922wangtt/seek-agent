@@ -65,7 +65,9 @@ export function InstallHelp({ open, onOpenChange }: { open: boolean; onOpenChang
             <span className="font-medium">Android：</span>
             用 Chrome 打开，点右上角菜单，选「安装应用」或「添加到主屏幕」。
           </p>
-          <p className="text-muted-foreground">学习进度保存在这台手机的这个应用里，换浏览器或清掉网站数据会重来。</p>
+          <p className="text-muted-foreground">
+            每个账号的进度保存在这台手机的这个应用里。换浏览器、换账号，或清掉网站数据，都会看到另一份记录。
+          </p>
         </div>
       </DialogContent>
     </Dialog>

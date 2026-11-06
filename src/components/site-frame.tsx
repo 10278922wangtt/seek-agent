@@ -7,8 +7,12 @@ import { BookOpenText, House, Languages, Layers, ListChecks } from "lucide-react
 import { cn } from "@/lib/utils";
 import { levelIds, levelMeta } from "@/lib/levels";
 import { useProgress } from "@/lib/progress";
+import { AccountDialog } from "@/components/account-dialog";
+import { LoginScreen } from "@/components/login-screen";
 import { SettingsDialog } from "@/components/settings-dialog";
+import { LoadingSheet } from "@/components/loading-sheet";
 import { InstallHelp, useInstalledApp } from "@/components/install-app";
+import { useAccount } from "@/lib/accounts";
 
 const links = [
   { href: "/", label: "今日", icon: House },
@@ -18,12 +22,36 @@ const links = [
   { href: "/quiz", label: "小测", icon: ListChecks },
 ];
 
+const shellClass =
+  "app-screen mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden min-[520px]:my-4 min-[520px]:h-[calc(100dvh-2rem)] min-[520px]:rounded-[2rem] min-[520px]:shadow-[0_24px_80px_rgba(0,0,0,0.35)] min-[520px]:ring-8 min-[520px]:ring-[#121820]";
+
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function SiteFrame({ children }: { children: ReactNode }) {
+  const account = useAccount();
+  if (!account.ready) {
+    return (
+      <div className={shellClass}>
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          <LoadingSheet />
+        </main>
+      </div>
+    );
+  }
+  if (!account.current) {
+    return (
+      <div className={shellClass}>
+        <LoginScreen accounts={account.accounts} legacyPending={account.legacyPending} />
+      </div>
+    );
+  }
+  return <StudyFrame accountName={account.current}>{children}</StudyFrame>;
+}
+
+function StudyFrame({ accountName, children }: { accountName: { id: string; name: string }; children: ReactNode }) {
   const pathname = usePathname();
   const { level, setLevel } = useProgress();
   const meta = levelMeta[level];
@@ -42,7 +70,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="app-screen mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden min-[520px]:my-4 min-[520px]:h-[calc(100dvh-2rem)] min-[520px]:rounded-[2rem] min-[520px]:shadow-[0_24px_80px_rgba(0,0,0,0.35)] min-[520px]:ring-8 min-[520px]:ring-[#121820]">
+    <div className={shellClass}>
       <header className="shrink-0 border-b border-border/80 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="flex h-14 items-center gap-2 px-3">
           <Link href="/" className="flex min-w-0 items-center gap-2">
@@ -55,6 +83,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-1.5">
+            <AccountDialog current={accountName} />
             <SettingsDialog installed={installed} onInstall={install} />
           </div>
         </div>
