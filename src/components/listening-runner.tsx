@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { WithReading } from "@/components/with-reading";
-import { listeningSets, type ListeningPassage } from "@/lib/listening";
+import { listeningSets, spokenJapanese, type ListeningPassage } from "@/lib/listening";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,32 @@ type FlatItem = {
   passageIndex: number;
   questionIndex: number;
 };
+
+function Furigana({ text }: { text: string }) {
+  const nodes = [];
+  const pattern = /([\u4e00-\u9fff]+)\{([^}]+)\}/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+  while ((match = pattern.exec(text))) {
+    if (match.index > last) {
+      nodes.push(<span key={key}>{text.slice(last, match.index)}</span>);
+      key += 1;
+    }
+    nodes.push(
+      <ruby key={key}>
+        {match[1]}
+        <rt className="text-[0.55em] font-sans tracking-normal text-muted-foreground">{match[2]}</rt>
+      </ruby>,
+    );
+    key += 1;
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) {
+    nodes.push(<span key={key}>{text.slice(last)}</span>);
+  }
+  return <>{nodes}</>;
+}
 
 function speakPassage(text: string, onEnd: () => void) {
   if (typeof window === "undefined" || !window.speechSynthesis) {
@@ -71,7 +97,7 @@ export function ListeningRunner() {
       return;
     }
     setSpeaking(true);
-    speakPassage(item.passage.jp, () => setSpeaking(false));
+    speakPassage(spokenJapanese(item.passage.jp), () => setSpeaking(false));
   }
 
   function choose(choice: number) {
@@ -144,7 +170,9 @@ export function ListeningRunner() {
             </div>
             {showText ? (
               <div className="mt-4">
-                <p className="font-serif text-lg leading-relaxed">{item.passage.jp}</p>
+                <p className="font-serif text-lg leading-[2.35]">
+                  <Furigana text={item.passage.jp} />
+                </p>
                 <p className="mt-1 text-xs leading-5 tracking-wide text-muted-foreground">{item.passage.reading}</p>
                 <p className="mt-2 text-sm leading-6">{item.passage.zh}</p>
               </div>
