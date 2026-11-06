@@ -78,11 +78,12 @@ export function Dashboard() {
               打开这一页
               <ArrowRight />
             </Button>
+          ) : level === "n4" ? (
+            <Button className="h-10 bg-white px-4 text-primary hover:bg-white/90" render={<Link href="/check" />}>
+              检查学习成果
+            </Button>
           ) : (
-            <Button
-              className="h-10 bg-white px-4 text-primary hover:bg-white/90"
-              render={<Link href="/quiz" />}
-            >
+            <Button className="h-10 bg-white px-4 text-primary hover:bg-white/90" render={<Link href="/quiz" />}>
               再做一套小测
             </Button>
           )}
@@ -153,6 +154,24 @@ export function Dashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {level === "n4" ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>学完检查</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm leading-6">
+            <p>
+              {doneCount >= totalDays
+                ? "十二周走完了。用三套稍难一点的题，按 N4 的考试时间检查一次。"
+                : `十二周还剩 ${totalDays - doneCount} 天。检查可以现在试，走完再做更合适。`}
+            </p>
+            <Button className="h-11" render={<Link href="/check" />}>
+              去做三套检查
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <section>
         <div className="mb-3 flex items-end justify-between">
@@ -228,7 +247,7 @@ function paceText({
   targetLabel: string;
 }) {
   if (!started) return "定下开始日之后，手帖会按每周六天标出建议走到哪一页。";
-  if (doneCount >= totalDays) return "计划页都完成了。用真题检查分段基准，而不是再加新语法。";
+  if (doneCount >= totalDays) return "计划页都完成了。去做学完检查，按 N4 的时间看分数。";
   if (doneCount === targetCount) return `今天的建议页已经完成。下一页是往后的进度。`;
   if (doneCount + 1 === targetCount) return `按每周六天，今天建议完成「${targetLabel}」。`;
   if (doneCount < targetCount) return `按每周六天，今天建议走到「${targetLabel}」。你已完成 ${doneCount} 天。`;

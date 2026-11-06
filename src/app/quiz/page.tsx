@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { QuizRunner } from "@/components/quiz-runner";
 import { ExamRunner } from "@/components/exam-runner";
@@ -24,6 +25,11 @@ export default function QuizPage() {
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
           题型练习按文字、语法、读解出题。听力是先听小文章再答。每周小测跟着手帖那一周。换级别后，成绩分开留。
         </p>
+        {level === "n4" ? (
+          <Link href="/check" className="mt-2 inline-block text-sm text-primary">
+            十二周学完后的三套检查
+          </Link>
+        ) : null}
       </header>
       <div className="grid shrink-0 grid-cols-3 gap-2">
         {(
