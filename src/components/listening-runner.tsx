@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { WithReading } from "@/components/with-reading";
 import { listeningSets, spokenJapanese, type ListeningPassage } from "@/lib/listening";
@@ -67,6 +67,7 @@ export function ListeningRunner() {
   const [correctCount, setCorrectCount] = useState(0);
   const [showText, setShowText] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
   const item = items[index];
   const question = item?.passage.questions[item.questionIndex];
   const revealed = picked !== null;
@@ -106,28 +107,47 @@ export function ListeningRunner() {
     if (choice === question.answer) setCorrectCount((count) => count + 1);
   }
 
-  function next() {
-    if (!question || picked === null) return;
-    const isLast = index === items.length - 1;
-    if (isLast) {
-      saveQuiz(LISTENING_KEY, correctCount, items.length);
-      setStep("done");
-      window.speechSynthesis?.cancel();
-      setSpeaking(false);
-      return;
-    }
-    const nextItem = items[index + 1];
-    if (nextItem.passage.id !== item?.passage.id) {
+  function finish() {
+    saveQuiz(LISTENING_KEY, correctCount, items.length);
+    setStep("done");
+    window.speechSynthesis?.cancel();
+    setSpeaking(false);
+  }
+
+  function goTo(nextIndex: number) {
+    const nextItem = items[nextIndex];
+    if (!nextItem || nextItem.passage.id !== item?.passage.id) {
       window.speechSynthesis?.cancel();
       setSpeaking(false);
       setShowText(false);
     }
-    setIndex((value) => value + 1);
+    setIndex(nextIndex);
     setPicked(null);
+    scroller.current?.scrollTo({ top: 0 });
+  }
+
+  function next() {
+    if (!question || picked === null) return;
+    if (index === items.length - 1) {
+      finish();
+      return;
+    }
+    goTo(index + 1);
+  }
+
+  function nextPassage() {
+    if (!item) return;
+    const nextIndex = items.findIndex((entry, entryIndex) => entryIndex > index && entry.passage.id !== item.passage.id);
+    if (nextIndex === -1) {
+      finish();
+      return;
+    }
+    goTo(nextIndex);
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div ref={scroller} className="min-h-0 flex-1 space-y-4 overflow-y-auto">
       {step === "intro" ? (
         <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
           <p className="text-sm text-muted-foreground">
@@ -135,7 +155,7 @@ export function ListeningRunner() {
           </p>
           <h2 className="mt-1 font-serif text-2xl">小文章听力</h2>
           <p className="mt-2 text-sm leading-6">
-            每篇先听短文，再回答两题。听的时候原文是收着的。可以反复听。选完就看答案解释。
+            每篇先听短文，再回答两题。听的时候原文是收着的。可以反复听。想换一篇，点底部的「下一篇」。
           </p>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             朗读用的是这台浏览器的日语语音。没有声音时，先在系统里下载日语语音，或点「看原文」。
@@ -214,9 +234,6 @@ export function ListeningRunner() {
                 <p className="text-sm leading-6">
                   <WithReading text={question.explain} />
                 </p>
-                <Button type="button" onClick={next}>
-                  {index === items.length - 1 ? "看结果" : "下一题"}
-                </Button>
               </div>
             ) : null}
           </div>
@@ -236,6 +253,21 @@ export function ListeningRunner() {
           </p>
           <Button className="mt-4" variant="outline" onClick={restart}>
             再听一次
+          </Button>
+        </div>
+      ) : null}
+      </div>
+      {step === "ask" && item ? (
+        <div className="flex shrink-0 gap-2 border-t border-border/80 bg-background pt-3">
+          {revealed && items[index + 1]?.passage.id === item.passage.id ? (
+            <Button type="button" variant="outline" className="h-11 flex-1" onClick={next}>
+              下一题
+            </Button>
+          ) : null}
+          <Button type="button" className="h-11 flex-1" onClick={nextPassage}>
+            {items.some((entry, entryIndex) => entryIndex > index && entry.passage.id !== item.passage.id)
+              ? "下一篇"
+              : "看结果"}
           </Button>
         </div>
       ) : null}

@@ -17,15 +17,15 @@ export default function QuizPage() {
   const week = nextDay?.week ?? 12;
 
   return (
-    <div className="space-y-5">
-      <header>
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      <header className="shrink-0">
         <p className="text-xs tracking-[0.18em] text-persimmon">QUIZ</p>
         <h1 className="mt-1 font-serif text-3xl">小测</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
           题型练习按文字、语法、读解出题。听力是先听小文章再答。每周小测跟着手帖那一周。换级别后，成绩分开留。
         </p>
       </header>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid shrink-0 grid-cols-3 gap-2">
         {(
           [
             ["exam", "题型"],
@@ -47,12 +47,12 @@ export default function QuizPage() {
           </button>
         ))}
       </div>
-      {mode === "exam" ? (
-        <ExamRunner key={level} />
-      ) : mode === "listening" ? (
+      {mode === "listening" ? (
         <ListeningRunner key={level} />
       ) : (
-        <QuizRunner key={level} week={week} showPicker />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {mode === "exam" ? <ExamRunner key={level} /> : <QuizRunner key={level} week={week} showPicker />}
+        </div>
       )}
     </div>
   );
