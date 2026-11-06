@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { QuizRunner } from "@/components/quiz-runner";
 import { ExamRunner } from "@/components/exam-runner";
+import { ListeningRunner } from "@/components/listening-runner";
 import { LoadingSheet } from "@/components/loading-sheet";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
-type Mode = "exam" | "week";
+type Mode = "exam" | "week" | "listening";
 
 export default function QuizPage() {
   const { ready, nextDay, level } = useProgress();
@@ -21,14 +22,15 @@ export default function QuizPage() {
         <p className="text-xs tracking-[0.18em] text-persimmon">QUIZ</p>
         <h1 className="mt-1 font-serif text-3xl">小测</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-          题型练习按文字、语法、读解出题，选完有答案解释。每周小测跟着手帖那一周。换级别后，成绩分开留。
+          题型练习按文字、语法、读解出题。听力是先听小文章再答。每周小测跟着手帖那一周。换级别后，成绩分开留。
         </p>
       </header>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {(
           [
-            ["exam", "题型练习"],
+            ["exam", "题型"],
             ["week", "每周"],
+            ["listening", "听力"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -47,6 +49,8 @@ export default function QuizPage() {
       </div>
       {mode === "exam" ? (
         <ExamRunner key={level} />
+      ) : mode === "listening" ? (
+        <ListeningRunner key={level} />
       ) : (
         <QuizRunner key={level} week={week} showPicker />
       )}
