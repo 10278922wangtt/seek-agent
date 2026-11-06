@@ -35,9 +35,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   if (!account.ready) {
     return (
       <div className={shellClass}>
-        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          <LoadingSheet />
-        </main>
+        <LoadingSheet />
       </div>
     );
   }
