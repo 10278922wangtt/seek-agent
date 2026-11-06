@@ -8,12 +8,7 @@ import { cn } from "@/lib/utils";
 import { levelIds, levelMeta } from "@/lib/levels";
 import { useProgress } from "@/lib/progress";
 import { SettingsDialog } from "@/components/settings-dialog";
-import {
-  InstallBanner,
-  InstallButton,
-  InstallHelp,
-  useInstalledApp,
-} from "@/components/install-app";
+import { InstallHelp, useInstalledApp } from "@/components/install-app";
 
 const links = [
   { href: "/", label: "今日", icon: House },
@@ -60,14 +55,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-1.5">
-            {installed ? null : (
-              <InstallButton
-                promptEvent={promptEvent}
-                onNeedHelp={() => setHelpOpen(true)}
-                onPrompted={() => setPromptEvent(null)}
-              />
-            )}
-            <SettingsDialog />
+            <SettingsDialog installed={installed} onInstall={install} />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2 px-3 pb-3">
@@ -93,10 +81,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           })}
         </div>
       </header>
-      <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4">
-        {installed ? null : <InstallBanner onInstall={install} />}
-        {children}
-      </main>
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4">{children}</main>
       <nav className="shrink-0 border-t border-border/80 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
         <ul className="grid h-16 grid-cols-5">
           {links.map((link) => {

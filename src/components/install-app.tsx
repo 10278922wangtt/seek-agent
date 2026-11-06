@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -15,8 +13,6 @@ type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
-
-const DISMISS_KEY = "n4-techo-install-dismissed";
 
 function isStandalone() {
   const ios = (navigator as Navigator & { standalone?: boolean }).standalone;
@@ -31,22 +27,6 @@ function subscribeInstalled(listener: () => void) {
     media.removeEventListener("change", listener);
     window.removeEventListener("appinstalled", listener);
   };
-}
-
-const dismissListeners = new Set<() => void>();
-
-function subscribeDismiss(listener: () => void) {
-  dismissListeners.add(listener);
-  return () => dismissListeners.delete(listener);
-}
-
-function isDismissed() {
-  return localStorage.getItem(DISMISS_KEY) === "1";
-}
-
-function dismissInstall() {
-  localStorage.setItem(DISMISS_KEY, "1");
-  dismissListeners.forEach((listener) => listener());
 }
 
 export function useInstalledApp() {
@@ -66,39 +46,6 @@ export function useInstalledApp() {
   }, []);
 
   return { installed, promptEvent, setPromptEvent };
-}
-
-export function InstallButton({
-  promptEvent,
-  onNeedHelp,
-  onPrompted,
-}: {
-  promptEvent: BeforeInstallPromptEvent | null;
-  onNeedHelp: () => void;
-  onPrompted: () => void;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="secondary"
-      className="h-10 px-3"
-      onClick={async () => {
-        if (!promptEvent) {
-          onNeedHelp();
-          return;
-        }
-        try {
-          await promptEvent.prompt();
-          onPrompted();
-        } catch {
-          onNeedHelp();
-        }
-      }}
-    >
-      <Download />
-      安装
-    </Button>
-  );
 }
 
 export function InstallHelp({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -122,27 +69,5 @@ export function InstallHelp({ open, onOpenChange }: { open: boolean; onOpenChang
         </div>
       </DialogContent>
     </Dialog>
-  );
-}
-
-export function InstallBanner({ onInstall }: { onInstall: () => void }) {
-  const hidden = useSyncExternalStore(subscribeDismiss, isDismissed, () => true);
-
-  if (hidden) return null;
-
-  return (
-    <div className="mb-4 flex items-center gap-3 rounded-2xl bg-primary px-3 py-3 text-primary-foreground">
-      <p className="min-w-0 flex-1 text-sm leading-5">装到主屏幕，下次从图标直接打开。</p>
-      <Button type="button" variant="secondary" className="h-10 shrink-0 px-3" onClick={onInstall}>
-        安装
-      </Button>
-      <button
-        type="button"
-        className="shrink-0 px-1 text-xs text-primary-foreground/80"
-        onClick={dismissInstall}
-      >
-        稍后
-      </button>
-    </div>
   );
 }

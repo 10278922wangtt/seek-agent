@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { levelMeta } from "@/lib/levels";
 import { useProgress } from "@/lib/progress";
 
-export function SettingsDialog() {
+export function SettingsDialog({ installed, onInstall }: { installed: boolean; onInstall: () => void }) {
   const { ready, level, state, setStartedOn, setExamOn, reset } = useProgress();
   const meta = levelMeta[level];
   const [confirming, setConfirming] = useState(false);
@@ -57,6 +57,11 @@ export function SettingsDialog() {
             onChange={(event) => setExamOn(event.target.value || null)}
           />
         </label>
+        {installed ? null : (
+          <Button type="button" variant="outline" className="h-11" onClick={onInstall}>
+            安装到主屏幕
+          </Button>
+        )}
         {confirming ? (
           <div className="rounded-xl bg-destructive/10 p-3 text-sm">
             <p>只会清掉 {meta.code} 的天数、卡片和测验。另一级还在。</p>
