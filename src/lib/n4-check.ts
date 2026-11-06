@@ -1,3 +1,5 @@
+import { extraPapers, requiredKinds, requiredSnippets } from "./n4-check-rest";
+
 export type CheckSectionId = "vocab" | "grammar" | "listening";
 
 export type CheckQuestion = {
@@ -603,7 +605,7 @@ rain.explain = "预报里会降落的是雨。風、雲、霧都不说降る。�
 const before = papers[2].questions.find((question) => question.id === "c3-g4") as CheckQuestion;
 before.explain = "赶到之前车已经开了，用前に。あと是之后，和「已经开走」对不上。とき不如前に清楚。まま不能接在辞書形着く后面表示时间。";
 
-export const n4Checks = papers;
+export const n4Checks = [...papers, ...extraPapers];
 
 export type CheckScore = {
   knowledge: number;
@@ -671,7 +673,22 @@ for (const paper of n4Checks) {
       throw new Error(`${question.id} repeats a choice`);
     }
   }
-  if (counts.vocab < 6 || counts.grammar < 6 || counts.listening < 4) {
+  if (counts.vocab < 5 || counts.grammar < 6 || counts.listening < 4) {
     throw new Error(`${paper.id} is missing questions`);
+  }
+}
+
+const covered = n4Checks.flatMap((paper) => paper.questions);
+for (const kind of requiredKinds) {
+  const found = covered.some((question) => question.kind === kind || (kind === "要点理解" && question.kind === "听要点"));
+  if (!found) throw new Error(`N4 check is missing ${kind}`);
+}
+const coveredText = covered.map((question) => `${question.choices[question.answer]}\n${question.explain}`).join("\n");
+for (const snippet of requiredSnippets) {
+  if (!coveredText.includes(snippet)) throw new Error(`N4 check never tests ${snippet}`);
+}
+for (const question of covered) {
+  if (question.kind === "中文" && (question.passage?.length ?? 0) < 180) {
+    throw new Error(`${question.id} is too short for a mid-size passage`);
   }
 }

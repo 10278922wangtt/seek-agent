@@ -27,7 +27,7 @@ export default function QuizPage() {
         </p>
         {level === "n4" ? (
           <Link href="/check" className="mt-2 inline-block text-sm text-primary">
-            十二周学完后的三套检查
+            十二周学完后的检查
           </Link>
         ) : null}
       </header>

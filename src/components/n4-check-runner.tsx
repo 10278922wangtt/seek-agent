@@ -133,7 +133,7 @@ export function N4CheckRunner() {
           <p className="text-xs tracking-[0.18em] text-persimmon">学完之后</p>
           <h1 className="mt-1 font-serif text-3xl">检查学习成果</h1>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            三套题比每周小测稍难一点，仍按 N4 的范围出。时间也按 N4：文字・語彙 25 分钟，文法・読解 55 分钟，聴解 35 分钟。做的时候不看对错，三部分都交卷后直接出分数。
+            {n4Checks.length} 套题合在一起，覆盖 N4 的考试范围：文字词汇、语法形式、句子组合、文章语法、短文、中文、信息检索，以及听解的课题理解、要点、发话和即时应答。每套仍按 N4 时间：文字・語彙 25 分钟，文法・読解 55 分钟，聴解 35 分钟。做的时候不看对错，三部分都交卷后直接出分数。
           </p>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             分数按做对的比例换算成 180 分，不是官方的标准分。近年合格线是总分 90，语言知识加读解 38，听解 19。时间到了会自动交这一部分。提前做完可以自己交卷。
@@ -191,7 +191,7 @@ export function N4CheckRunner() {
             </p>
           </div>
           <Button className="mt-4" variant="outline" onClick={() => setPhase("pick")}>
-            回三套题目
+            回全部题目
           </Button>
         </div>
         {paper.questions.map((item, index) => (

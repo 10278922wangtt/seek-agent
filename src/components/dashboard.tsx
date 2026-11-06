@@ -163,11 +163,11 @@ export function Dashboard() {
           <CardContent className="space-y-3 text-sm leading-6">
             <p>
               {doneCount >= totalDays
-                ? "十二周走完了。用三套稍难一点的题，按 N4 的考试时间检查一次。"
+                ? "十二周走完了。这几套题合在一起覆盖 N4 的考试范围，并按考试时间计时。"
                 : `十二周还剩 ${totalDays - doneCount} 天。检查可以现在试，走完再做更合适。`}
             </p>
             <Button className="h-11" render={<Link href="/check" />}>
-              去做三套检查
+              去做学完检查
             </Button>
           </CardContent>
         </Card>
