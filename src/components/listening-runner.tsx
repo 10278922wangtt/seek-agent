@@ -155,7 +155,7 @@ export function ListeningRunner() {
           </p>
           <h2 className="mt-1 font-serif text-2xl">小文章听力</h2>
           <p className="mt-2 text-sm leading-6">
-            每篇先听短文，再回答两题。听的时候原文是收着的。可以反复听。想换一篇，点底部的「下一篇」。
+            每篇先听，再答题。有的篇更长。听的时候原文是收着的。可以反复听。想换一篇，点底部的「下一篇」。
           </p>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             朗读用的是这台浏览器的日语语音。没有声音时，先在系统里下载日语语音，或点「看原文」。
