@@ -17,7 +17,7 @@ export function LoadingSheet() {
       </span>
       <p className="mt-5 font-serif text-2xl">四級手帖</p>
       <p className="mt-4 text-xs tracking-[0.18em] text-persimmon">记单词</p>
-      <p suppressHydrationWarning className="mt-2 max-w-xs text-sm leading-6 text-foreground/80">
+      <p suppressHydrationWarning className="mt-2 max-w-[17rem] text-balance text-sm leading-6 text-foreground/80">
         {tip}
       </p>
       <div className="mt-8 h-1.5 w-40 overflow-hidden rounded-full bg-foreground/10">
