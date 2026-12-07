@@ -1,34 +1,99 @@
-# 四級手帖
+# DeepSeek Agent
 
-从 N5 走到 JLPT N4，再接到 N3 的学习计划。两级都是十二周，每天一页：语法、词汇、汉字、跟读和小测。打开后先登录。每个账号的进度分开记在这台手机的浏览器里，不会上传。
+一个可连接 **DeepSeek** 的工具调用 Agent：网页对话 + 命令行 + 服务端 tool-call 循环。没有 API Key 时自动进入**演示模式**，方便先看清流程再接真模型。
 
-页面顶部可以在 N4 四級和 N3 三級之间切换。完成天数、卡片和测验按级别分开保存，换过去不会清掉另一级。
+## 它做什么
 
-N4 适合已经会假名、ます形、て形和基本助词的人。N3 适合已经能用这本手帖里的 N4：てしまう、可能形、条件形、被动和基本敬语。每周学六天，第七天休息。
+- 用 OpenAI 兼容 SDK 调用 DeepSeek（`baseURL=https://api.deepseek.com`）
+- 模型可选择调用本地工具：时间、计算器、短笔记、知识检索
+- 返回最终回答，并附带工具轨迹（函数名、参数、结果）
+- 提供中文操作页 `/guide`
 
-用浏览器打开就能学，不用先安装。以后若要钉到主屏幕，点右上角「设置」里的「安装到主屏幕」。iPhone 用 Safari 的「添加到主屏幕」，Android 用 Chrome 的「安装应用」。装好后从图标打开，没有地址栏。进度留在这台手机上。逐步说明、进度存在哪里、卸掉和装不上时怎么处理，写在 [安装指南](docs/安装.md)。单词怎么跟着每周的卡片记，写在 [单词怎么记](docs/单词.md)。汉字的音读、训读和同音字，写在 [汉字的固定读音](docs/汉字读音.md)。四十张小图在 [docs/汉字卡片](docs/汉字卡片)。假名完全一样的二十四张在 [docs/同音卡片](docs/同音卡片)。数量词写在 [跟数量有关的常用词](docs/数量.md)，二十四张小图在 [docs/数量卡片](docs/数量卡片)。应用里从「卡片」进「读音碎片」，顶部切换「读音」「同音」「数量」。小测里可以切到「题型」或「听力」。题型练习是按同一考法新写的题，选完有解释。听力是先听小文章再答。官方真题的下载入口写在 [docs/官方真题.docx](docs/官方真题.docx)。
-
-## 本地运行
+## 快速开始
 
 ```bash
 npm install
 npm run dev
 ```
 
-终端会打印本地地址。页面按手机宽度排版：宽屏上是居中的一列，底部五个入口一直在。生产构建：
+默认端口 **3847**。打开终端里的本地地址即可对话。
+
+命令行：
+
+```bash
+npm run agent -- "现在几点"
+npm run agent -- "计算 (25+15)/4"
+```
+
+## 连接真实 DeepSeek
+
+1. 在 [DeepSeek 开放平台](https://platform.deepseek.com/) 申请 API Key  
+2. 设置环境变量后重启：
+
+```bash
+export DEEPSEEK_API_KEY="你的密钥"
+# 可选
+export DEEPSEEK_MODEL="deepseek-flash"   # 或 deepseek-v4-pro
+export DEEPSEEK_BASE_URL="https://api.deepseek.com"
+npm run dev
+```
+
+页面顶部状态会从「演示模式」变为「真实模式」。
+
+> 密钥只放服务端。不要用 `NEXT_PUBLIC_` 前缀，不要提交 `.env`。
+
+发布到 Grok Build 时，在 Secrets 中绑定 `DEEPSEEK_API_KEY`（建议应用可见性选 **private**，避免他人消耗你的额度）。
+
+## Agent 如何运作（核心）
+
+```text
+用户消息
+  → POST /api/chat
+  → runAgent()
+      1. 组装 system prompt + 历史
+      2. chat.completions.create({ model, messages, tools })
+      3. 若返回 tool_calls：
+           本地执行工具
+           追加 { role: "tool", tool_call_id, content }
+           回到步骤 2
+      4. 无 tool_calls 时，把最终 content 作为 reply
+  → 前端展示 reply + traces
+```
+
+对应代码：
+
+| 文件 | 职责 |
+| --- | --- |
+| `src/lib/tools.ts` | 工具定义与执行 |
+| `src/lib/agent.ts` | DeepSeek 客户端与 tool 循环 / 演示模式 |
+| `src/app/api/chat/route.ts` | HTTP API、限流 |
+| `src/components/chat/ChatApp.tsx` | 对话 UI |
+| `scripts/cli-agent.ts` | 命令行入口 |
+| `docs/如何连接 DeepSeek.md` | 更细的原理与排错 |
+
+## 内置工具
+
+| 工具 | 用途 |
+| --- | --- |
+| `get_current_time` | 当前时间 |
+| `calculator` | 安全四则运算 |
+| `save_note` / `read_note` | 进程内存短笔记 |
+| `knowledge_search` | 内置 DeepSeek/Agent 说明检索 |
+
+可在 `src/lib/tools.ts` 增加工具，并在 `SYSTEM_PROMPT` 里告诉模型何时使用。
+
+## 生产构建
 
 ```bash
 npm run build
 npm run start
 ```
 
-## 里面有什么
+## 安全注意
 
-- 今日：下一页、连续天数、和每周六天的建议进度
-- 十二周：语法接续、例句、词汇、汉字、对话、短文
-- 语法：按中文或句型搜索
-- 卡片：词汇和汉字翻转，记住的留在当前账号里
-- 小测：每周一套，保留最好成绩。N4 十二周走完后，可以做覆盖考试范围的计时检查，做完直接看分数
-- 朗读使用浏览器的日语语音
+- API Key 仅服务端读取
+- `/api/chat` 有简单 IP 限流
+- 计算器只允许数字与 `+ - * / ( )`
+- 笔记存在进程内存，重启即清空；多实例不共享
 
-考试分数按近年公开的分段来安排时间。两级满分都是 180。N4 合格线是 90，语言知识加读解的分段基准大约 38，听解大约 19。N3 合格线是 95，两科分段基准大约都是 19。当年准考证上的基准为准。真题在 [JLPT 官方网站](https://www.jlpt.jp/) 的「問題例」。
+更完整的操作步骤见 [/guide](/guide) 与 [docs/如何连接 DeepSeek.md](docs/如何连接%20DeepSeek.md)。

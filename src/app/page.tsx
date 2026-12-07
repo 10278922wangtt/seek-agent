@@ -1,5 +1,5 @@
-import { Dashboard } from "@/components/dashboard";
+import { ChatApp } from "@/components/chat/ChatApp";
 
 export default function HomePage() {
-  return <Dashboard />;
+  return <ChatApp />;
 }

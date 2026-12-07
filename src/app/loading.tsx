@@ -1,5 +1,7 @@
-import { LoadingSheet } from "@/components/loading-sheet";
-
 export default function Loading() {
-  return <LoadingSheet />;
+  return (
+    <div className="grid min-h-dvh place-items-center text-ink-soft">
+      加载中…
+    </div>
+  );
 }
