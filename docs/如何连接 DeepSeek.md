@@ -2,15 +2,15 @@
 
 ## 1. 协议兼容性
 
-DeepSeek Chat API 兼容 OpenAI 的 `chat.completions` 格式。因此可以用官方 `openai` SDK，只需改两处：
+DeepSeek Chat API 兼容 OpenAI 的 `chat.completions` 格式。因此可以用官方 `openai` Python SDK，只需改两处：
 
-```ts
-import OpenAI from "openai";
+```python
+from openai import AsyncOpenAI
 
-const client = new OpenAI({
-  apiKey: process.env.DEEPSEEK_API_KEY,
-  baseURL: "https://api.deepseek.com",
-});
+client = AsyncOpenAI(
+    api_key=os.environ["DEEPSEEK_API_KEY"],
+    base_url="https://api.deepseek.com",
+)
 ```
 
 常用模型名：
@@ -31,7 +31,7 @@ Agent：把**工具**交给模型。模型可以返回 `tool_calls` 而不是最
 3. 再次请求模型  
 4. 循环直到模型给出自然语言答案（或达到上限）
 
-本仓库的实现在 `src/lib/agent.ts` 的 `while` 循环中，上限 `MAX_TURNS = 6`。
+本仓库的实现在 `seek_agent/agent.py` 的 `while` 循环中，上限 `MAX_TURNS = 6`。
 
 ## 3. 工具长什么样
 
@@ -71,8 +71,9 @@ OpenAI / DeepSeek 期望的工具 schema 形如：
 ### A. 只想先看界面（无需密钥）
 
 ```bash
-npm install
-npm run dev
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+uvicorn seek_agent.main:app --host 127.0.0.1 --port 3847
 ```
 
 打开页面，点「现在几点」或「计算 …」。顶部显示演示模式；回答里会标明是本地模拟。
@@ -84,14 +85,14 @@ npm run dev
 
 ```bash
 export DEEPSEEK_API_KEY=sk-...
-npm run dev
+uvicorn seek_agent.main:app --host 127.0.0.1 --port 3847
 ```
 
 3. 再问「现在几点」。顶部应变为真实模式，工具轨迹由模型决定是否调用。  
 4. 命令行验证：
 
 ```bash
-npm run agent -- "用工具算一下 19*3+7"
+python -m seek_agent.cli "用工具算一下 19*3+7"
 ```
 
 ### C. 发布场景
@@ -103,7 +104,7 @@ npm run agent -- "用工具算一下 19*3+7"
 
 ## 5. 自己加一个工具
 
-1. 在 `src/lib/tools.ts` 的 `agentTools` 追加一项（`name` / `description` / `parameters` / `execute`）  
+1. 在 `seek_agent/tools.py` 的 `agent_tools` 追加一项（`name` / `description` / `parameters` / `execute`）  
 2. 在 `SYSTEM_PROMPT` 写清何时调用  
 3. 重启后用自然语言触发，并在 UI 的「工具轨迹」里确认
 

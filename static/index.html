@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DeepSeek Agent</title>
+    <meta
+      name="description"
+      content="可连接 DeepSeek 的工具调用 Agent，含演示模式与操作说明。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/app.css" />
+  </head>
+  <body class="layout-chat">
+    <div class="page rise-in">
+      <header>
+        <p class="eyebrow">DeepSeek Agent</p>
+        <h1>
+          会调用工具的
+          <span style="color: var(--sea)"> DeepSeek </span>
+          对话代理
+        </h1>
+        <p class="lead">
+          服务端用 OpenAI 兼容协议连接 DeepSeek，自动跑 tool-call 循环。可展开工具轨迹查看每一步调用。
+        </p>
+        <div class="status-pill" id="status-pill">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-label">检测中…</span>
+        </div>
+      </header>
+
+      <section class="chat-shell rise-in">
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-footer">
+          <div class="suggestions" id="suggestions"></div>
+          <p class="error" id="error" hidden></p>
+          <form class="chat-form" id="chat-form">
+            <textarea
+              id="input"
+              rows="2"
+              placeholder="输入问题，Enter 发送，Shift+Enter 换行"
+            ></textarea>
+            <button type="submit" id="send-btn" aria-label="发送">↑</button>
+          </form>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        详细原理与操作步骤见仓库 README 与
+        <a href="/guide">/guide</a>。
+      </p>
+    </div>
+    <script src="/static/js/chat.js" type="module"></script>
+  </body>
+</html>

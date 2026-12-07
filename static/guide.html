@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>操作说明 · DeepSeek Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/app.css" />
+  </head>
+  <body>
+    <main class="page">
+      <a class="eyebrow" href="/">← 返回对话</a>
+      <h1 style="margin-top: 1.5rem">操作说明</h1>
+      <p class="lead">
+        本项目是一个最小可用的 DeepSeek Agent：用 OpenAI 兼容 Python SDK 连上 DeepSeek，并在服务端完成工具调用循环。
+      </p>
+
+      <article class="guide-card">
+        <h2>1. 申请 DeepSeek API Key</h2>
+        <p>
+          打开 DeepSeek 开放平台，创建 API Key。密钥只放在服务端环境变量
+          <code>DEEPSEEK_API_KEY</code>，不要写进前端代码或提交到 Git。
+        </p>
+      </article>
+      <article class="guide-card">
+        <h2>2. 本地启动</h2>
+        <p>
+          在项目根目录创建虚拟环境并安装依赖，再运行 Uvicorn。浏览器打开
+          <code>http://127.0.0.1:3847</code>。没有密钥时会自动进入演示模式。
+        </p>
+      </article>
+      <article class="guide-card">
+        <h2>3. 绑定真实密钥</h2>
+        <p>
+          本地可 <code>export DEEPSEEK_API_KEY=你的密钥</code> 后重启。发布版在
+          Grok Build / Cursor 的 Secrets 里绑定同名变量。可选
+          <code>DEEPSEEK_MODEL</code>（默认 deepseek-flash）与
+          <code>DEEPSEEK_BASE_URL</code>。
+        </p>
+      </article>
+      <article class="guide-card">
+        <h2>4. 对话与观察工具</h2>
+        <p>
+          在首页提问。助手气泡下方可展开「工具轨迹」，看到模型请求了哪个函数、参数与返回值。
+        </p>
+      </article>
+      <article class="guide-card">
+        <h2>5. 命令行试用</h2>
+        <p>
+          <code>python -m seek_agent.cli "现在几点"</code>。同样支持演示模式与真实模式。
+        </p>
+      </article>
+
+      <section class="guide-card">
+        <h2>请求怎么走</h2>
+        <ol>
+          <li>用户消息进入 POST /api/chat</li>
+          <li>run_agent 组装 system + 历史 messages</li>
+          <li>调用 DeepSeek chat.completions（带 tools）</li>
+          <li>若有 tool_calls：本地执行 → role=tool 回填 → 再请求模型</li>
+          <li>直到模型给出最终文本，返回 reply + traces</li>
+        </ol>
+      </section>
+
+      <section class="guide-card">
+        <h2>内置工具</h2>
+        <ul>
+          <li><code>get_current_time</code> — 当前时间</li>
+          <li><code>calculator</code> — 安全四则运算</li>
+          <li><code>save_note / read_note</code> — 进程内短笔记</li>
+          <li><code>knowledge_search</code> — 内置 DeepSeek/Agent 说明检索</li>
+        </ul>
+      </section>
+
+      <p class="footer-note" style="text-align: left; margin-top: 2.5rem">
+        更完整的代码级说明见仓库根目录 README.md 与 docs/如何连接 DeepSeek.md。
+      </p>
+    </main>
+  </body>
+</html>
